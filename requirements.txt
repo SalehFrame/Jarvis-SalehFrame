@@ -1,0 +1,12 @@
+openai
+telethon
+faster-whisper
+sounddevice
+numpy
+edge-tts
+pygame-ce
+ddgs
+pillow
+psutil
+python-socks[asyncio]
+piper-tts

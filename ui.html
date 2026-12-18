@@ -1,0 +1,178 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>Jarvis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061522;--line:#17415a;--cyan:#5ee6ff;--gold:#ffb547;--ice:#dff8ff;--red:#ff6b6b;--glow:#0d3048;--panel:#08202f;--field:#0a2538;--bubble:#0e3650;--mute:#8fb6c9}
+:root[data-theme=saleh]{--bg:#000;--glow:#112400;--line:#31500f;--cyan:#8cff00;--gold:#d0d4d8;--ice:#f4f6f2;--panel:#0a1004;--field:#0c1406;--bubble:#172a08;--mute:#9aaa88}
+:root[data-theme=black]{--bg:#000;--glow:#161616;--line:#3a3a3a;--cyan:#eee;--gold:#bbb;--ice:#f2f2f2;--panel:#0c0c0c;--field:#111;--bubble:#1c1c1c;--mute:#999}
+#logo{width:100%;mix-blend-mode:screen}:root[data-theme=light] #logo{mix-blend-mode:normal;background:#000;border-radius:14px;padding:8px}
+:root[data-theme=light]{color-scheme:light;--bg:#e6f1f6;--line:#a9c8d8;--cyan:#05718f;--gold:#8a5300;--ice:#0b2535;--red:#b3261e;--glow:#fff;--panel:#fff;--field:#fff;--bubble:#cfe8f3;--mute:#486575}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ice);background:radial-gradient(circle at 50% 45%,var(--glow),var(--bg) 60%);display:grid;grid-template-columns:240px 1fr 360px;gap:24px;padding:24px;overflow:hidden}
+aside,main{min-height:0;display:flex;flex-direction:column;gap:14px}
+#clock{font-size:54px;font-weight:200;direction:ltr;text-align:right;color:var(--cyan)}
+h2{font-size:15px;font-weight:600;color:var(--gold);margin-top:18px}
+#notes div{border-right:2px solid var(--line);padding:4px 10px;margin-top:8px;font-size:14px}
+main{align-items:center;justify-content:center}
+#core{width:min(100%,70vh);aspect-ratio:1;cursor:pointer;border-radius:50%;background:none;border:0;padding:0}
+canvas{width:100%;height:100%}
+#state{font-size:22px;font-weight:200}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-left:6px}
+.m{padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:14px}
+.jarvis{background:var(--bubble);border-top-right-radius:2px}.me{border:1px solid var(--line);align-self:flex-end}.sys{font-size:12px;color:var(--mute);padding:0 6px}
+input,select,button{font:inherit;color:var(--ice);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}:focus-visible{outline:2px solid var(--cyan)}
+.row{display:flex;gap:8px}.row input{flex:1;min-width:0}
+dialog{margin:auto;width:min(460px,92vw);color:var(--ice);background:var(--panel);border:1px solid var(--cyan);border-radius:18px;padding:22px;box-shadow:0 0 60px #5ee6ff44}
+dialog::backdrop{background:#020a11cc}
+dialog input,dialog select{width:100%;margin-top:10px}
+dialog .row{margin-top:16px;flex-wrap:wrap}
+dialog label{display:block;margin-top:10px}dialog label input{width:auto}
+#ask{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;max-height:40vh;overflow:auto}
+@media(max-width:900px){body{grid-template-columns:1fr;overflow:auto}#core{width:60vw}#log{max-height:50vh}}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000000d 2px 3px)}
+:root[data-theme=light] body::after{display:none}
+main{position:relative}
+main::before{content:"";position:absolute;inset:6px;pointer-events:none;opacity:.55;background:linear-gradient(var(--cyan),var(--cyan)) left top/28px 2px,linear-gradient(var(--cyan),var(--cyan)) left top/2px 28px,linear-gradient(var(--cyan),var(--cyan)) right top/28px 2px,linear-gradient(var(--cyan),var(--cyan)) right top/2px 28px,linear-gradient(var(--cyan),var(--cyan)) left bottom/28px 2px,linear-gradient(var(--cyan),var(--cyan)) left bottom/2px 28px,linear-gradient(var(--cyan),var(--cyan)) right bottom/28px 2px,linear-gradient(var(--cyan),var(--cyan)) right bottom/2px 28px;background-repeat:no-repeat}
+#clock{text-shadow:0 0 22px var(--cyan)}#state{text-shadow:0 0 14px var(--cyan)}
+.m{animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+button{transition:box-shadow .2s,border-color .2s,transform .1s}button:hover{box-shadow:0 0 14px var(--line)}button:active{transform:scale(.96)}
+dialog[open]{animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:scale(.93)}}
+#boot{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;pointer-events:none;animation:bootout 2.3s forwards}
+#boot div{width:min(60vw,420px)}#boot img{width:100%;mix-blend-mode:normal;animation:boot 1.5s ease}
+#boot i{display:block;height:3px;width:0;background:#8cff00;box-shadow:0 0 16px #8cff00;animation:bar 1.5s .2s forwards}
+@keyframes bar{to{width:100%}}@keyframes boot{from{opacity:0;transform:scale(.9);filter:blur(10px)}}
+@keyframes bootout{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+#welcome .row{justify-content:center}.sw{width:92px;height:70px;font-size:12px;border-width:2px;color:#fff;text-shadow:0 1px 3px #000}
+.sw[data-th=light]{color:#0b2535;text-shadow:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#boot{display:none}}
+dialog{max-height:92vh;overflow:auto}#setfoot{position:sticky;bottom:-22px;background:var(--panel);padding:12px 0 4px;z-index:2}#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:12px;background:var(--panel);border:1px solid var(--cyan);z-index:200}#upd{border-color:var(--gold)}#updnotes{white-space:pre-wrap;max-height:120px;overflow:auto}
+</style></head><body>
+<canvas id="bg"></canvas><div id="boot"><div><img src="/logo.png" alt=""><i></i></div></div><aside><img id="logo" src="/logo.png" alt="SalehFrame"><div id="clock"></div><div id="date"></div><h2 data-t="notes">پیش رو</h2><div id="notes"></div><div style="flex:1"></div><div class="row"><button id="lang"></button><button id="theme" data-t="theme"></button><button id="live" data-t="live"></button><button id="stop" data-t="stop"></button></div><button id="upd" hidden></button><div id="stats" class="sys" dir="ltr"></div><div id="model" class="sys" dir="ltr"></div><a class="sys" dir="ltr" href="https://github.com/SalehFrame" target="_blank" rel="noopener" style="color:var(--cyan)">github.com/SalehFrame</a><div class="row"><button id="gear" data-t="settings" style="flex:1">تنظیمات</button><button id="quit" data-t="quit" style="flex:1;color:var(--red)"></button></div></aside>
+<main><button id="core" aria-label="صحبت کن"><canvas width="800" height="800"></canvas></button><div id="state"></div><div class="row" id="quick" style="flex-wrap:wrap;justify-content:center"></div></main>
+<aside><div id="log" aria-live="polite"></div><form class="row" id="form"><input id="text" placeholder="دستور بده…" autocomplete="off"><button data-t="send">بفرست</button></form></aside>
+<dialog id="box"><h2 data-t="ask">تأیید می‌کنی؟</h2><div id="ask"></div><input id="change" placeholder="اگر نه، چه تغییری بدهم؟ (خالی = خودت پیشنهاد بده)">
+<div class="row"><button id="yes" data-t="yes" style="border-color:var(--gold)">تاییده (y)</button><button id="no" data-t="no">نه (n)</button><button id="voice" data-t="voice">جواب صوتی</button><button id="cancel" data-t="cancel" style="color:var(--red)">لغو</button></div></dialog>
+<dialog id="welcome"><h2 style="margin:0 0 6px">خوش آمدی · Welcome</h2><div class="sys">زبان / Language</div>
+<div class="row"><button id="wfa">فارسی</button><button id="wen">English</button></div><div class="sys" style="margin-top:14px">تم / Theme</div>
+<div class="row"><button class="sw" data-th="saleh" style="background:linear-gradient(135deg,#000 45%,#8cff00)">SalehFrame</button><button class="sw" data-th="jarvis" style="background:linear-gradient(135deg,#061522 45%,#5ee6ff)">Jarvis</button><button class="sw" data-th="black" style="background:linear-gradient(135deg,#000 45%,#ddd)">Black</button><button class="sw" data-th="light" style="background:linear-gradient(135deg,#e6f1f6 45%,#05718f)">White</button></div>
+<div class="row"><button id="wgo" style="border-color:var(--gold)">شروع · Start</button></div></dialog>
+<dialog id="set"><h2 data-t="settings">تنظیمات</h2><select id="active"></select><input id="base_url" dir="ltr" placeholder="base url"><input id="model_name" dir="ltr" placeholder="model" list="models"><datalist id="models"></datalist><div class="row"><button id="loadmodels" data-t="models" type="button"></button></div><input id="api_key" dir="ltr" type="password" placeholder="API key (خالی = بدون تغییر)"><input id="tg_id" dir="ltr" placeholder="Telegram api_id (خالی = بدون تغییر)"><input id="tg_hash" dir="ltr" type="password" placeholder="Telegram api_hash">
+<input id="proxy" dir="ltr" placeholder="Proxy: socks5://127.0.0.1:10808"><label><input type="checkbox" id="speak"> <span data-t="speak"></span></label><div class="sys" data-t="perf" style="margin-top:12px"></div><select id="perf"></select>
+<div class="sys" data-t="gpu"></div><select id="gpu"></select>
+<div class="sys" data-t="tts"></div><select id="tts"></select>
+<div class="sys" data-t="voice"></div><select id="vfa"></select>
+<div class="sys" style="margin-top:14px"><span data-t="ver"></span> <b id="ver" dir="ltr"></b> <span id="updmsg"></span></div>
+<div id="updnotes" class="sys"></div><div class="row"><button id="updcheck" data-t="upd_check"></button><button id="updgo" data-t="upd_install" hidden></button></div>
+<div class="row"><button id="diag" data-t="diag" type="button"></button><button id="diagcopy" data-t="copy" type="button" hidden></button></div>
+<textarea id="diagout" readonly hidden rows="9" dir="ltr" style="width:100%;margin-top:8px;font:12px monospace;color:var(--ice);background:var(--field);border:1px solid var(--line);border-radius:10px"></textarea>
+<label><input type="checkbox" id="approve"> <span data-t="approve"></span></label><label><input type="checkbox" id="sfx"> <span data-t="sfx"></span></label><label><input type="checkbox" id="wake"> <span data-t="wake"></span></label><div class="row" id="setfoot"><button id="save" data-t="save">ذخیره</button><button id="close" data-t="close">بستن</button></div></dialog>
+<script>
+const $=i=>document.getElementById(i),token=location.hash.slice(1);
+let seen=0,st={status:'idle'},busy=false;
+const post=(u,d)=>fetch(u,{method:'POST',headers:{'X-Token':token},body:JSON.stringify(d)});
+const T={"fa": {"idle": "آماده‌ام", "listening": "گوش می‌دهم…", "thinking": "دارم فکر می‌کنم…", "speaking": "در حال صحبت", "notes": "پیش رو", "settings": "تنظیمات", "ask": "تأیید می‌کنی؟", "yes": "تاییده (y)", "no": "نه (n)", "voice": "جواب صوتی", "cancel": "لغو", "save": "ذخیره", "close": "بستن", "send": "بفرست", "speak": "جواب صوتی", "wake": "کلمه‌ی بیدارباش «جارویس»","approve": "تأیید قبل از هر کار","sfx": "افکت صوتی", "perf": "حالت عملکرد (گرما و سرعت)", "perfs": ["سریع", "متعادل", "خنک و آرام"], "gpu": "کارت گرافیک برای مدل", "gpus": ["خودکار", "فقط پردازنده (CPU)"], "tts": "موتور صدا", "ttss": ["آفلاین", "آنلاین"], "voice": "صدای فارسی آفلاین", "live": "گفتگوی زنده", "quit": "خاموش کردن", "sure": "مطمئنی؟ دوباره بزن", "bye": "جارویس خاموش شد. می‌توانی این پنجره را ببندی.", "ver": "نسخه", "upd_check": "بررسی به‌روزرسانی", "upd_install": "دانلود و نصب", "upd_none": "نسخه‌ی شما به‌روز است", "upd_new": "نسخه‌ی جدید", "upd_busy": "در حال دریافت", "diag": "عیب‌یابی (گزارش برای پشتیبانی)", "copy": "کپی گزارش", "models": "دریافت فهرست مدل‌ها", "saved": "ذخیره شد ✓", "keyph_set": "کلید API ذخیره شده ✓ (خالی بگذار تا بماند)", "keyph_none": "کلید API", "tgph_set": "ذخیره شده ✓ (خالی بگذار تا بماند)", "theme": "تغییر تم", "stop": "سکوت", "type": "دستور بده…", "change": "اگر نه، چه تغییری بدهم؟", "empty": "بگو «یادت باشه…» تا اینجا بیاید", "off": "ارتباط قطع است؛ Jarvis.exe را دوباره اجرا کن", "quick": ["این هفته چه برنامه‌ای دارم؟", "هوای تهران چطوره؟", "اسکرین‌شات بگیر", "گزارش امروز را بده"]}, "en": {"idle": "Ready", "listening": "Listening…", "thinking": "Thinking…", "speaking": "Speaking", "notes": "Upcoming", "settings": "Settings", "ask": "Do you approve?", "yes": "Approve (y)", "no": "No (n)", "voice": "Answer by voice", "cancel": "Cancel", "save": "Save", "close": "Close", "send": "Send", "speak": "Spoken replies", "wake": "Wake word “Jarvis”","approve": "Ask before every action","sfx": "Sound effects", "perf": "Performance (heat and speed)", "perfs": ["Fast", "Balanced", "Cool and quiet"], "gpu": "Graphics card for the model", "gpus": ["Automatic", "CPU only"], "tts": "Voice engine", "ttss": ["Offline", "Online"], "voice": "Offline Persian voice", "live": "Live chat", "quit": "Quit", "sure": "Sure? Click again", "bye": "Jarvis is off. You can close this window.", "ver": "Version", "upd_check": "Check for updates", "upd_install": "Download and install", "upd_none": "You are up to date", "upd_new": "New version", "upd_busy": "Downloading", "diag": "Diagnostics (report for support)", "copy": "Copy report", "models": "Load model list", "saved": "Saved ✓", "keyph_set": "API key saved ✓ (leave empty to keep)", "keyph_none": "API key", "tgph_set": "Saved ✓ (leave empty to keep)", "theme": "Theme", "stop": "Hush", "type": "Give a command…", "change": "If not, what should change?", "empty": "Say “remember that…” to see it here", "off": "Disconnected. Run Jarvis.exe again", "quick": ["What is planned this week?", "Weather in Tehran?", "Take a screenshot", "Give me today's briefing"]}};
+let L=T.fa,shown='';
+function apply(){
+ document.documentElement.dataset.theme=st.theme;$('live').style.borderColor=st.conversation?'var(--gold)':'';
+ if(!st.welcome_done&&!$('welcome').open)$('welcome').showModal();
+ if(st.welcome_done&&$('welcome').open)$('welcome').close();
+ if(shown===st.lang)return;shown=st.lang;L=T[st.lang];
+ document.documentElement.lang=st.lang;document.documentElement.dir=st.lang==='fa'?'rtl':'ltr';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);
+ $('text').placeholder=L.type;$('change').placeholder=L.change;$('lang').textContent=st.lang==='fa'?'English':'فارسی';
+ $('quick').replaceChildren(...L.quick.map(q=>{const b=document.createElement('button');b.textContent=q;return b}))}
+const el=(c,t)=>{const d=document.createElement('div');d.className=c;d.dir='auto';d.textContent=t;return d};
+async function poll(){
+ if(busy||dead)return;busy=true;
+ try{const r=await fetch('/state?'+seen,{headers:{'X-Token':token},signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;st=await r.json();
+  st.log.forEach(addMsg);seen+=st.log.length;
+  apply();renderUpd();renderDiag();if(st.status!==prevStatus){sfx(st.status);prevStatus=st.status}if(st.pending&&!$('box').open){beep(990);setTimeout(()=>beep(1320),110)}$('state').textContent=L[st.status];$('model').textContent=st.active+' / '+st.providers[st.active].model;$('stats').textContent='CPU '+st.cpu+'%  |  RAM '+st.ram+'%';
+  $('notes').replaceChildren(...(st.notes.length?st.notes.map(n=>{const d=el('',(n.date||n.when.replace('T',' '))+'\n'+n.text+' '),x=document.createElement('button');x.textContent='×';x.onclick=()=>post('/delete',n);d.append(x);return d}):[el('sys',L.empty)]));
+  $('notes').style.whiteSpace='pre-line';
+  if(st.pending&&!$('box').open){$('ask').textContent=st.pending;$('change').value='';$('box').showModal();$('ask').tabIndex=0;$('ask').focus()}
+  if(!st.pending&&$('box').open)$('box').close();
+ }catch(e){$('state').textContent=L.off}
+ busy=false}
+setInterval(poll,400);
+$('form').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t){past.push(t);at=past.length;post('/send',{text:t});$('text').value=''}};
+$('quick').onclick=e=>{if(e.target.tagName==='BUTTON'&&st.status==='idle')post('/send',{text:e.target.textContent})};
+const past=[];let at=0;
+$('text').onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();at=Math.max(0,Math.min(past.length,at+(e.key==='ArrowUp'?-1:1)));$('text').value=past[at]||''}};
+$('lang').onclick=()=>post('/prefs',{lang:st.lang==='fa'?'en':'fa'});
+$('theme').onclick=()=>{const o=['saleh','jarvis','black','light'];post('/prefs',{theme:o[(o.indexOf(st.theme)+1)%4]})};
+$('stop').onclick=()=>post('/stop',{});
+$('core').onclick=()=>{if(st.status==='idle')post('/send',{text:''})};
+const ans=a=>post('/confirm',{id:st.pid,answer:a,change:$('change').value});
+$('yes').onclick=()=>ans('y');$('no').onclick=()=>ans('n');$('voice').onclick=()=>ans('voice');$('cancel').onclick=()=>ans('cancel');
+$('box').oncancel=e=>e.preventDefault();
+addEventListener('keydown',e=>{if($('box').open&&e.target.tagName!=='INPUT'&&!e.repeat){if(e.code==='KeyY')ans('y');if(e.code==='KeyN')ans('n')}});
+const fill=()=>{const p=st.providers[$('active').value];$('base_url').value=p.base_url;$('model_name').value=p.model;$('api_key').value='';$('api_key').placeholder=(st.keys||{})[$('active').value]?L.keyph_set:L.keyph_none;$('tg_id').placeholder=st.tg_set?L.tgph_set:'Telegram api_id';$('tg_hash').placeholder=st.tg_set?L.tgph_set:'Telegram api_hash';$('models').replaceChildren(...(SUGGEST[$('active').value]||[]).map(m=>new Option(m)))};
+$('gear').onclick=()=>{fillPrefs();$('active').replaceChildren(...Object.keys(st.providers).map(k=>new Option(k)));$('active').value=st.active;fill();$('proxy').value=st.proxy;$('approve').checked=st.approve_all;$('sfx').checked=st.sfx;$('speak').checked=st.speak;$('wake').checked=st.wake_word;$('set').showModal()};
+$('active').onchange=fill;$('close').onclick=()=>$('set').close();
+$('save').onclick=async()=>{try{const r1=await post('/prefs',{perf:$('perf').value,gpu:$('gpu').value,tts:$('tts').value,voice_fa:$('vfa').value});
+ const r2=await post('/settings',{approve_all:$('approve').checked,proxy:$('proxy').value,active:$('active').value,base_url:$('base_url').value,model:$('model_name').value,api_key:$('api_key').value,tg_id:$('tg_id').value,tg_hash:$('tg_hash').value,speak:$('speak').checked,wake_word:$('wake').checked});
+ if(!r1.ok||!r2.ok)throw new Error('save failed');$('set').close();toast(L.saved)}catch(e){toast(String(e))}};
+const cv=document.querySelector('#core canvas'),g=cv.getContext('2d'),bg=$('bg'),b=bg.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const look={idle:[.25,4],listening:[1.2,38],thinking:[2.6,12],speaking:[.8,30]};
+const C={jarvis:{idle:'#5ee6ff',listening:'#8dffd9',thinking:'#ffb547',speaking:'#dff8ff'},light:{idle:'#05718f',listening:'#08805a',thinking:'#a86400',speaking:'#1d4ed8'},saleh:{idle:'#8cff00',listening:'#d4ff3f',thinking:'#d0d4d8',speaking:'#b6ff4d'},black:{idle:'#e8e8e8',listening:'#fff',thinking:'#999',speaking:'#ccc'}};
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+let a=0,last=0,lvl=0,ripple=2,P=[],prevStatus='idle',ac,lastFrame=0,dots=50,dead=false;
+function size(){bg.width=innerWidth;bg.height=innerHeight;P=Array.from({length:Math.min(dots,innerWidth/14|0)},()=>({x:Math.random()*bg.width,y:Math.random()*bg.height,vx:Math.random()-.5,vy:Math.random()-.5}))}
+addEventListener('resize',size);size();
+function beep(f,t=.09){if(!st.sfx||calm||!f)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),n=ac.createGain();o.frequency.value=f;n.gain.setValueAtTime(.035,ac.currentTime);n.gain.exponentialRampToValueAtTime(1e-4,ac.currentTime+t);o.connect(n).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+const sfx=s=>beep({listening:880,thinking:520,speaking:660,idle:440}[s]);
+function addMsg(m){const d=el('m '+m.who,'');$('log').append(d);
+ if(m.who!=='jarvis'||calm)d.textContent=m.text;
+ else{let i=0;const t=setInterval(()=>{d.textContent=m.text.slice(0,++i);$('log').scrollTop=1e9;if(i>=m.text.length)clearInterval(t)},14)}
+ $('log').scrollTop=1e9}
+$('approve').onchange=$('speak').onchange=null;$('sfx').onchange=()=>post('/prefs',{sfx:$('sfx').checked});
+$('wfa').onclick=()=>{st.lang='fa';post('/prefs',{lang:'fa'});apply()};$('wen').onclick=()=>{st.lang='en';post('/prefs',{lang:'en'});apply()};
+document.querySelectorAll('.sw').forEach(x=>x.onclick=()=>{st.theme=x.dataset.th;post('/prefs',{theme:x.dataset.th});apply()});
+$('wgo').onclick=()=>{st.welcome_done=true;post('/prefs',{welcome_done:true});$('welcome').close()};
+$('welcome').oncancel=e=>e.preventDefault();
+cv.parentElement.addEventListener('click',()=>{ripple=0;beep(700)});
+function draw(ms){
+ if(dead)return;const fps={fast:60,balanced:30,cool:20}[st.perf]||30;if(ms-lastFrame<1000/fps-3){requestAnimationFrame(draw);return}lastFrame=ms;
+ const w={fast:90,balanced:50,cool:25}[st.perf]||50;if(w!==dots){dots=w;size()}
+ const dt=Math.min((ms-last)/1000,.1);last=ms;
+ const [speed,amp0]=look[st.status]||look.idle,pal=C[st.theme]||C.jarvis,col=pal[st.status]||pal.idle;
+ if(!calm){a+=dt*speed;ripple+=dt*1.4}
+ lvl+=((st.level||0)-lvl)*.25;
+ let amp=amp0;if(st.status==='listening')amp=8+Math.min(1,lvl*35)*72;if(st.status==='speaking')amp=amp0*(.55+.45*Math.sin(a*11)*Math.sin(a*4.3));
+ b.clearRect(0,0,bg.width,bg.height);
+ for(const p of P){if(!calm){p.x=(p.x+p.vx*(.3+speed)+bg.width)%bg.width;p.y=(p.y+p.vy*(.3+speed)+bg.height)%bg.height}b.fillStyle=hexA(pal.idle,.55);b.fillRect(p.x,p.y,2,2)}
+ for(let i=0;i<P.length;i++)for(let k=i+1;k<P.length;k++){const dx=P[i].x-P[k].x,dy=P[i].y-P[k].y,d2=dx*dx+dy*dy;if(d2<16900){b.strokeStyle=hexA(pal.idle,.2*(1-Math.sqrt(d2)/130));b.beginPath();b.moveTo(P[i].x,P[i].y);b.lineTo(P[k].x,P[k].y);b.stroke()}}
+ g.clearRect(0,0,800,800);g.save();g.translate(400,400);g.strokeStyle=g.fillStyle=g.shadowColor=col;g.shadowBlur=18;
+ if(g.createConicGradient){const s=g.createConicGradient(a*1.7,0,0);s.addColorStop(0,hexA(col,0));s.addColorStop(.16,hexA(col,.32));s.addColorStop(.1601,hexA(col,0));s.addColorStop(1,hexA(col,0));g.save();g.shadowBlur=0;g.fillStyle=s;g.beginPath();g.arc(0,0,292,0,7);g.fill();g.restore()}
+ [[370,2,3,.9,1],[340,10,12,.25,-.6],[290,3,2,2.4,1.7],[175,16,10,.4,-1],[135,2,1,5.6,2.2]].forEach(([r,w,n,len,dir])=>{g.lineWidth=w;for(let i=0;i<n;i++){const s=a*dir+i*Math.PI*2/n;g.beginPath();g.arc(0,0,r,s,s+Math.min(len,5.8/n));g.stroke()}});
+ g.lineWidth=1.5;for(let i=0;i<120;i++){const t=i*Math.PI/60-a*.5,l=i%5?4:9;g.beginPath();g.moveTo(Math.cos(t)*388,Math.sin(t)*388);g.lineTo(Math.cos(t)*(388+l),Math.sin(t)*(388+l));g.stroke()}
+ g.lineWidth=3;for(let i=0;i<96;i++){const t=i*Math.PI/48,h=6+amp*Math.abs(Math.sin(i*.7+a*5)*Math.cos(i*.23-a*3));g.beginPath();g.moveTo(Math.cos(t)*215,Math.sin(t)*215);g.lineTo(Math.cos(t)*(215+h),Math.sin(t)*(215+h));g.stroke()}
+ if(st.status==='thinking')for(let k=0;k<3;k++){const t=a*3+k*2.094;g.beginPath();g.arc(Math.cos(t)*252,Math.sin(t)*252,7,0,7);g.fill()}
+ if(ripple<1){g.globalAlpha=1-ripple;g.lineWidth=4;g.beginPath();g.arc(0,0,110+ripple*280,0,7);g.stroke();g.globalAlpha=1}
+ const R=110+10*Math.sin(a*3)+(st.status==='listening'?Math.min(1,lvl*35)*40:0),glow=g.createRadialGradient(0,0,5,0,0,R);glow.addColorStop(0,'#fff');glow.addColorStop(.35,col);glow.addColorStop(1,hexA(col,0));g.fillStyle=glow;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore();
+ $('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('date').textContent=new Date().toLocaleDateString(st.lang==='en'?'en-GB':'fa-IR',{weekday:'long',day:'numeric',month:'long'});
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function fillSel(id,labels,vals,cur){const s=$(id);s.replaceChildren(...vals.map((v,i)=>new Option(labels[i],v)));s.value=cur}
+function fillPrefs(){fillSel('perf',L.perfs,['fast','balanced','cool'],st.perf);fillSel('gpu',L.gpus,['auto','cpu'],st.gpu);fillSel('tts',L.ttss,['offline','online'],st.tts);
+ const v=['fa_IR-amir-medium','fa_IR-gyro-medium','fa_IR-ganji-medium','fa_IR-ganji_adabi-medium','fa_IR-reza_ibrahim-medium'];fillSel('vfa',v.map(x=>x.split('-')[1]),v,st.voice_fa)}
+function renderUpd(){const u=st.update||{},busy=u.busy;$('ver').textContent=st.version;$('updgo').hidden=!u.available||!!busy;$('updcheck').disabled=!!busy;
+ $('updmsg').textContent=busy==='check'?'...':busy==='restart'?'restarting':busy?L.upd_busy+' '+busy+'%':u.error?'! '+u.error:u.available?L.upd_new+' '+u.version:u.checked?L.upd_none:'';
+ $('updnotes').textContent=u.available?u.notes:'';$('upd').hidden=!u.available;$('upd').textContent='\u2B06 '+u.version}
+$('upd').onclick=()=>$('gear').click();$('updcheck').onclick=()=>post('/update/check',{});$('updgo').onclick=()=>post('/update/install',{});
+$('live').onclick=()=>{const on=!st.conversation;st.conversation=on;post('/prefs',{conversation:on});if(on)post('/send',{text:''})};
+let sureT;$('quit').onclick=()=>{const q=$('quit');if(q.dataset.sure){post('/quit',{});bye()}else{q.dataset.sure=1;q.textContent=L.sure;clearTimeout(sureT);sureT=setTimeout(()=>{delete q.dataset.sure;q.textContent=L.quit},3500)}};
+function bye(){dead=true;document.body.replaceChildren(el('m jarvis',L.bye));document.body.style.cssText='display:block;padding:40px';setTimeout(()=>window.close(),700)}
+const SUGGEST={avalai:['claude-haiku-5-5','gemini-2.5-flash-lite','gpt-4.1-nano','gpt-5-nano','qwen3.5-flash','gemini-3.5-flash-lite','deepseek-v4.1-flash','glm-5.3-flash']};
+function toast(t){const d=el('',t);d.id='toast';document.body.append(d);setTimeout(()=>d.remove(),2300)}
+$('loadmodels').onclick=async()=>{try{const r=await fetch('/models?p='+$('active').value,{headers:{'X-Token':token}}),d=await r.json();
+ if(d.error)return toast(d.error);$('models').replaceChildren(...d.map(m=>new Option(m)));toast(d.length+' models')}catch(e){toast(String(e))}};
+let diagSeen=0;
+async function renderDiag(){$('diag').disabled=!!st.diag_busy;if(!st.diag_n&&!st.diag_busy||st.diag_n===diagSeen)return;diagSeen=st.diag_n;
+ let d;try{d=await (await fetch('/diag',{headers:{'X-Token':token}})).json()}catch(e){return}$('diagout').hidden=false;$('diagout').value=d.text;$('diagout').scrollTop=1e9;$('diagcopy').hidden=!d.text}
+$('diag').onclick=()=>{diagSeen=0;$('diagout').hidden=false;$('diagout').value='...';post('/diagnose',{})};
+$('diagcopy').onclick=()=>{navigator.clipboard.writeText($('diagout').value);toast(L.saved)};
+</script></body></html>

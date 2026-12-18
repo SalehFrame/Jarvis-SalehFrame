@@ -1,0 +1,60 @@
+{
+  "active": "ollama",
+  "providers": {
+    "ollama": {
+      "base_url": "http://localhost:11434/v1",
+      "api_key": "ollama",
+      "model": "qwen3:4b"
+    },
+    "avalai": {
+      "base_url": "https://api.avalai.ir/v1",
+      "api_key": "YOUR_KEY",
+      "model": "claude-haiku-5-5"
+    },
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "YOUR_KEY",
+      "model": "gpt-4o-mini"
+    },
+    "openrouter": {
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key": "YOUR_KEY",
+      "model": "qwen/qwen3-32b"
+    },
+    "custom": {
+      "base_url": "http://localhost:1234/v1",
+      "api_key": "YOUR_KEY",
+      "model": "MODEL_NAME"
+    }
+  },
+  "allowed_folders": [
+    "D:/"
+  ],
+  "apps": {
+    "telegram": "tg://",
+    "chrome": "chrome",
+    "notepad": "notepad",
+    "calculator": "calc"
+  },
+  "telegram_api_id": 0,
+  "telegram_api_hash": "",
+  "whisper_model": "large-v3-turbo",
+  "mic_threshold": 0.015,
+  "speak": true,
+  "wake_word": false,
+  "voice_confirm": true,
+  "lang": "fa",
+  "theme": "saleh",
+  "proxy": "",
+  "tts": "offline",
+  "voice_fa": "fa_IR-amir-medium",
+  "voice_en": "en_US-lessac-medium",
+  "approve_all": true,
+  "welcome_done": false,
+  "sfx": true,
+  "perf": "balanced",
+  "gpu": "auto",
+  "conversation": false,
+  "auto_update_check": true,
+  "update_api": "https://api.github.com/repos/SalehFrame/Jarvis-SalehFrame/releases/latest"
+}

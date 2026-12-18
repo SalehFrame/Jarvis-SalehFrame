@@ -1,0 +1,25 @@
+{
+  "pip": [
+    "https://pypi.org/simple",
+    "https://mirror-pypi.runflare.com/simple",
+    "https://mirrors.aliyun.com/pypi/simple/",
+    "https://pypi.tuna.tsinghua.edu.cn/simple"
+  ],
+  "python": [
+    "https://www.python.org/ftp/python",
+    "https://mirrors.huaweicloud.com/python",
+    "https://registry.npmmirror.com/-/binary/python"
+  ],
+  "ollama": [
+    "https://ollama.com/download/OllamaSetup.exe",
+    "https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe",
+    "https://ghfast.top/https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe"
+  ],
+  "model": [
+    "modelscope.cn/Qwen/Qwen3-4B-GGUF:Q4_K_M"
+  ],
+  "huggingface": [
+    "https://huggingface.co",
+    "https://hf-mirror.com"
+  ]
+}
