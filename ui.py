@@ -75,8 +75,15 @@ def worker():
     history = []
     while True:
         try:
-            text = commands.get(timeout=0.2)
+            text = commands.get(timeout=0.5)
         except queue.Empty:
+            now = time.time()
+            if j._whisper is not None and now - j.WHISPER_USED > 300:      # مدل گفتار بعد از ۵ دقیقه بیکاری از رم خارج می‌شود
+                j._whisper = None
+            limit = {"balanced": 180, "cool": 60}.get(j.CFG["perf"])
+            if limit and j.LAST_LLM and now - j.LAST_LLM > limit:          # مدل زبانی هم بعد از چند دقیقه بیکاری
+                j.LAST_LLM = 0.0
+                threading.Thread(target=j.unload_ollama, daemon=True).start()
             for reminder in j.due_reminders():
                 log("⏰ " + reminder, who="jarvis")
                 j.speak(j.tr("یادآوری: ", "Reminder: ") + reminder)
@@ -100,7 +107,12 @@ def worker():
                 continue
             log(text, who="me")
             S["status"] = "thinking"
+            began = time.time()
             answer = j.ask(history, text)
+            if j.CFG["active"] == "ollama" and time.time() - began > 90 and not TIP["shown"]:
+                TIP["shown"] = True
+                log(j.tr("این مدل روی این سیستم کند است و فن را بالا می‌برد. در «تنظیمات» حالت «خنک و آرام»، مدل کوچک‌تر (qwen3:1.7b) یا یک API آنلاین ارزان را امتحان کن.",
+                         "This model is slow on this PC and makes the fan loud. In Settings try Cool mode, a smaller model (qwen3:1.7b) or a cheap online API."))
             log(answer, who="jarvis")
             j.speak(answer)
             if j.QUIT:
@@ -139,12 +151,7 @@ UPD = {"checked": False, "available": False, "version": "", "notes": "", "busy":
 
 def quit_now(relaunch=False):
     """مدل را از حافظه خارج می‌کند (کمتر داغ شدن) و برنامه را می‌بندد."""
-    if j.CFG["active"] == "ollama":
-        for name in set(j._made) | {j.CFG["providers"]["ollama"]["model"]}:
-            try:
-                subprocess.run([j.ollama_exe(), "stop", name], capture_output=True, timeout=10, creationflags=j.NOWIN)
-            except Exception:
-                pass
+    j.unload_ollama()
     if relaunch:
         updater.relaunch(j.BASE)
     os._exit(0)
@@ -182,6 +189,7 @@ def pull_model(model):
 
 
 DIAG = {"busy": False, "lines": []}
+TIP = {"shown": False}
 
 
 def run_diag():

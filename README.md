@@ -45,6 +45,11 @@ File search, opening and sending work only inside the folders listed in `allowed
 
 **Online model tip (AvalAI):** use "Load model list" in Settings. Good cheap choices that support tools are `claude-haiku-5-5`, `gemini-2.5-flash-lite` and `gpt-4.1-nano`.
 
+- **Loud fan or slow answers**: a local AI on a PC without a strong graphics card works hard. Use Settings > Performance > Cool and quiet, a smaller model (`qwen3:1.7b`), or an online API (the best experience on weaker PCs). Jarvis unloads the models from memory when idle.
+
+## Uninstall
+Run `uninstall.bat` and tick what to remove: Jarvis files, Python libraries, voices, speech models, the AI models Jarvis uses in Ollama, Ollama itself, all Ollama data, Python 3.14. Your settings and Telegram login are kept unless you tick them.
+
 ## Privacy and safety
 Never publish `config.json`, `data.json` or `jarvis.session` (they hold your keys and your Telegram login). With an online AI, your commands go to that provider. Piper is GPL-3.0 licensed and installed separately by pip.
 
